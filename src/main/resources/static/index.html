@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gemini / Ollama Text Chat</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: #f5f7fb;
+            color: #1f2937;
+        }
+        main {
+            max-width: 760px;
+            margin: 40px auto;
+            padding: 24px;
+            background: white;
+            border: 1px solid #dbe3ef;
+            border-radius: 18px;
+            box-shadow: 0 8px 30px rgba(15, 23, 42, 0.08);
+        }
+        h1 { margin: 0 0 8px; }
+        p { color: #6b7280; }
+        label {
+            display: block;
+            margin-top: 16px;
+            margin-bottom: 6px;
+            font-weight: 700;
+        }
+        select, textarea, button {
+            width: 100%;
+            font: inherit;
+            border-radius: 12px;
+        }
+        select, textarea {
+            border: 1px solid #cbd5e1;
+            padding: 12px;
+        }
+        textarea {
+            min-height: 130px;
+            resize: vertical;
+        }
+        button {
+            margin-top: 16px;
+            border: 0;
+            padding: 13px 16px;
+            background: #2563eb;
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        button:disabled {
+            background: #94a3b8;
+            cursor: wait;
+        }
+        .answer {
+            margin-top: 18px;
+            min-height: 150px;
+            padding: 16px;
+            white-space: pre-wrap;
+            word-break: break-word;
+            background: #f8fafc;
+            border: 1px solid #dbe3ef;
+            border-radius: 14px;
+        }
+        .hint {
+            margin-top: 14px;
+            font-size: 14px;
+            color: #64748b;
+        }
+    </style>
+</head>
+<body>
+<main>
+    <h1>Gemini / Ollama 텍스트 채팅</h1>
+    <p>Spring AI의 ChatClient로 Gemini 또는 Ollama에 질문을 보내는 최소 예제입니다.</p>
+
+    <label for="provider">AI 선택</label>
+    <select id="provider">
+        <option value="gemini">Gemini</option>
+        <option value="ollama">Ollama</option>
+    </select>
+
+    <label for="message">질문</label>
+    <textarea id="message">Spring AI의 ChatClient를 초보자에게 쉽게 설명해줘</textarea>
+
+    <button id="sendButton" type="button">질문 보내기</button>
+
+    <div id="answer" class="answer">답변이 여기에 표시됩니다.</div>
+
+    <div class="hint">
+        Gemini는 GEMINI_API_KEY 환경 변수가 필요합니다.<br>
+        Ollama는 로컬에서 ollama serve 실행 후, application.yaml의 모델을 미리 pull 해야 합니다.
+    </div>
+</main>
+
+<script>
+    const providerEl = document.getElementById('provider');
+    const messageEl = document.getElementById('message');
+    const answerEl = document.getElementById('answer');
+    const sendButton = document.getElementById('sendButton');
+
+    sendButton.addEventListener('click', async () => {
+        const provider = providerEl.value;
+        const message = messageEl.value.trim();
+
+        if (!message) {
+            alert('질문을 입력하세요.');
+            messageEl.focus();
+            return;
+        }
+
+        answerEl.textContent = '요청 중입니다...';
+        sendButton.disabled = true;
+
+        try {
+            const response = await fetch('/api/chat', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ provider, message })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                answerEl.textContent = data.detail || data.message || JSON.stringify(data, null, 2);
+                return;
+            }
+
+            answerEl.textContent = data.answer;
+        } catch (error) {
+            answerEl.textContent = '요청 실패: ' + error.message;
+        } finally {
+            sendButton.disabled = false;
+        }
+    });
+</script>
+</body>
+</html>

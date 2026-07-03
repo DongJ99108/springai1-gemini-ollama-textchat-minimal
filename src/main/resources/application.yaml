@@ -1,0 +1,21 @@
+spring:
+  application:
+    name: springai-gemini-ollama-textchat
+
+  ai:
+    # Gemini API - Google AI Studio API Key 사용
+    google:
+      genai:
+        api-key: ${GEMINI_API_KEY:dummy-gemini-key}
+        chat:
+          model: ${GEMINI_CHAT_MODEL:gemini-2.5-flash}
+          temperature: 0.7
+
+    # Ollama local model
+    ollama:
+      base-url: ${OLLAMA_BASE_URL:http://localhost:11434}
+      chat:
+        model: ${OLLAMA_CHAT_MODEL:gemma3:1b}
+        temperature: 0.7
+      init:
+        pull-model-strategy: never
